@@ -1,0 +1,22 @@
+name = "glinter_arch"
+version = "1.0.0"
+description = "glinter rules for enforcing architectural layer boundaries"
+licences = ["MIT"]
+
+[repository]
+type = "github"
+user = "NicoVIII"
+repo = "gleam-libs"
+path = "packages/glinter_arch"
+tag_prefix = "glinter_arch-"
+
+[[links]]
+title = "GitHub"
+href = "https://github.com/NicoVIII/gleam-libs/tree/main/packages/glinter_arch"
+
+[dependencies]
+gleam_stdlib = ">= 0.44.0 and < 2.0.0"
+glinter = ">= 2.16.0 and < 3.0.0"
+simplifile = ">= 2.0.0 and < 3.0.0"
+glance = ">= 6.0.0 and < 7.0.0"
+gleam_crypto = ">= 1.5.2 and < 2.0.0"

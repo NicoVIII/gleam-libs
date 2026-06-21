@@ -1,0 +1,9 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/ubuntu
+{
+	"name": "Gleam",
+	"image": "mcr.microsoft.com/devcontainers/base:resolute",
+
+	// Install Erlang/OTP and Gleam
+	"postCreateCommand": "sudo apt-get update && sudo apt-get install -y erlang && curl -fsSL https://github.com/gleam-lang/gleam/releases/download/v1.17.0/gleam-v1.17.0-$(uname -m)-unknown-linux-musl.tar.gz | sudo tar -xz -C /usr/local/bin"
+}
