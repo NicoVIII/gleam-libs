@@ -12,28 +12,33 @@ fn hash_from_source(source: String) -> BitArray {
   crypto.hash(crypto.Sha1, <<source:utf8>>)
 }
 
+fn path_to_entry(
+  path: String,
+  dir: String,
+) -> Result(#(BitArray, String), Nil) {
+  case simplifile.read(path) {
+    Ok(source) -> {
+      let relative = string.drop_start(path, string.length(dir) + 1)
+      Ok(#(hash_from_source(source), relative))
+    }
+    Error(_) -> Error(Nil)
+  }
+}
+
 pub fn build_source_map(dir: String) -> T {
   case simplifile.get_files(dir) {
     Error(_) -> dict.new()
     Ok(files) ->
       files
       |> list.filter(fn(f) { string.ends_with(f, ".gleam") })
-      |> list.filter_map(fn(path) {
-        case simplifile.read(path) {
-          Ok(source) -> {
-            let normalized_path = string.replace(path, dir <> "/", "")
-            Ok(#(hash_from_source(source), normalized_path))
-          }
-          Error(_) -> Error(Nil)
-        }
-      })
+      |> list.filter_map(path_to_entry(_, dir))
       |> dict.from_list()
   }
   |> T
 }
 
 pub fn get(map: T, source: String) -> Result(String, Nil) {
-  let T(dict) = map
+  let T(entries) = map
   hash_from_source(source)
-  |> dict.get(dict, _)
+  |> dict.get(entries, _)
 }
