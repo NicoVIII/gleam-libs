@@ -4,6 +4,12 @@
 	"name": "Gleam",
 	"image": "mcr.microsoft.com/devcontainers/base:resolute",
 
-	// Install Erlang/OTP and Gleam
-	"postCreateCommand": "sudo apt-get update && sudo apt-get install -y erlang && curl -fsSL https://github.com/gleam-lang/gleam/releases/download/v1.17.0/gleam-v1.17.0-$(uname -m)-unknown-linux-musl.tar.gz | sudo tar -xz -C /usr/local/bin"
+	"features": {
+		"ghcr.io/NicoVIII/devcontainer-features/gleam:0": {
+			"version": "1.17.0"
+		}
+	},
+
+	// Install Erlang/OTP
+	"postCreateCommand": "sudo apt-get update && sudo apt-get install -y erlang"
 }
