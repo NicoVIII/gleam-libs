@@ -23,7 +23,9 @@ fn path_to_entry(
   case simplifile.read(path) {
     Ok(source) -> {
       let relative = string.drop_start(path, string.length(dir) + 1)
-      Ok(#(hash_from_source(source), relative))
+      // files are pre-filtered to .gleam, so drop_end(6) is safe
+      let module_name = string.drop_end(relative, 6)
+      Ok(#(hash_from_source(source), module_name))
     }
     Error(_) -> Error(Nil)
   }
