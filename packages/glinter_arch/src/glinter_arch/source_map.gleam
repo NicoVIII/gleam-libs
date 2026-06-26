@@ -36,7 +36,13 @@ pub fn build_source_map(dir: String) -> T {
       files
       |> list.filter(fn(f) { string.ends_with(f, ".gleam") })
       |> list.filter_map(path_to_entry(_, dir))
-      |> dict.from_list()
+      |> list.fold(dict.new(), fn(acc, entry) {
+        let #(hash, path) = entry
+        case dict.has_key(acc, hash) {
+          True -> panic as { "Source map hash collision: " <> path }
+          False -> dict.insert(acc, hash, path)
+        }
+      })
   }
   |> T
 }

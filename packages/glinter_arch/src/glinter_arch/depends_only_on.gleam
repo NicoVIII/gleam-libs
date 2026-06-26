@@ -38,7 +38,7 @@ fn import_visitor(
     [
       rule.error(
         "Import from forbidden layer",
-        details: "",
+        details: import_def.definition.module,
         location: import_def.definition.location,
       ),
     ]
