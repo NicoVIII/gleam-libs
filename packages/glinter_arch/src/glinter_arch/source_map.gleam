@@ -1,3 +1,7 @@
+/// Maps SHA-1 hashes of Gleam source files to their relative paths within a
+/// directory. Allows callers to look up a file's path from its content alone,
+/// without knowing the original filename — used by lint rules that receive
+/// parsed source but need to report a file location.
 import gleam/crypto
 import gleam/dict
 import gleam/list
