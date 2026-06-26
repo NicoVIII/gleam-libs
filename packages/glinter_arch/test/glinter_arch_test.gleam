@@ -1,9 +1,18 @@
 import glance
+import glinter/rule
 import glinter_arch/depends_only_on
 
 fn parse(src: String) -> glance.Module {
   let assert Ok(m) = glance.module(src)
   m
+}
+
+fn check(
+  module_path: String,
+  src: String,
+  config: depends_only_on.Config(a),
+) -> List(rule.RuleError) {
+  depends_only_on.check_file(module_path, parse(src), config)
 }
 
 // 1D layered config
@@ -43,33 +52,15 @@ fn simple_config() -> depends_only_on.Config(Layer) {
 }
 
 fn domain_cannot_import_infra_test() {
-  let errors =
-    depends_only_on.check_file(
-      "myapp/domain/model",
-      parse("import myapp/infra/repo"),
-      simple_config(),
-    )
-  let assert [_] = errors
+  let assert [_] = check("myapp/domain/model", "import myapp/infra/repo", simple_config())
 }
 
 fn domain_can_import_external_test() {
-  let errors =
-    depends_only_on.check_file(
-      "myapp/domain/model",
-      parse("import gleam/list"),
-      simple_config(),
-    )
-  let assert [] = errors
+  let assert [] = check("myapp/domain/model", "import gleam/list", simple_config())
 }
 
 fn infra_can_import_domain_test() {
-  let errors =
-    depends_only_on.check_file(
-      "myapp/infra/repo",
-      parse("import myapp/domain/model"),
-      simple_config(),
-    )
-  let assert [] = errors
+  let assert [] = check("myapp/infra/repo", "import myapp/domain/model", simple_config())
 }
 
 // 2D config (BoundedContext × Layer)
@@ -119,23 +110,11 @@ fn bc_config() -> depends_only_on.Config(BcCategory) {
 }
 
 fn cross_context_domain_import_forbidden_test() {
-  let errors =
-    depends_only_on.check_file(
-      "bc_a/domain/model",
-      parse("import bc_b/domain/model"),
-      bc_config(),
-    )
-  let assert [_] = errors
+  let assert [_] = check("bc_a/domain/model", "import bc_b/domain/model", bc_config())
 }
 
 fn cross_context_infra_import_allowed_test() {
-  let errors =
-    depends_only_on.check_file(
-      "bc_a/infra/repo",
-      parse("import bc_b/infra/repo"),
-      bc_config(),
-    )
-  let assert [] = errors
+  let assert [] = check("bc_a/infra/repo", "import bc_b/infra/repo", bc_config())
 }
 
 pub fn main() {
