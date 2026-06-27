@@ -9,7 +9,7 @@ pub type Category(bc, layer, ext) {
 
 pub type Config(bc, layer, ext) {
   Config(
-    allowed_layers: fn(layer) -> List(layer),
+    is_layer_allowed: fn(layer, layer) -> Bool,
     allowed_externals: fn(layer) -> List(ext),
     is_universally_allowed_ext: fn(ext) -> Bool,
     is_cross_bc_link: fn(layer, layer) -> Bool,
@@ -25,11 +25,11 @@ pub fn is_allowed(
   case from, to {
     from, to if from == to -> True
     Bc(from_ctx, from_layer), Bc(to_ctx, to_layer) if from_ctx == to_ctx ->
-      list.contains(config.allowed_layers(from_layer), to_layer)
+      config.is_layer_allowed(from_layer, to_layer)
     Shared(from_layer), Shared(to_layer) ->
-      list.contains(config.allowed_layers(from_layer), to_layer)
+      config.is_layer_allowed(from_layer, to_layer)
     Bc(_, from_layer), Shared(to_layer) ->
-      list.contains(config.allowed_layers(from_layer), to_layer)
+      config.is_layer_allowed(from_layer, to_layer)
     Bootstrap, Bc(_, _) | Bootstrap, Shared(_) -> True
     Bc(from_bc, from_layer), Bc(to_bc, to_layer) ->
       config.is_cross_bc_link(from_layer, to_layer)

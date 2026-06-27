@@ -1,46 +1,42 @@
-import gleam/list
-
-pub type Layer(driver) {
+pub type Layer(app, driver) {
   Domain
-  Application
+  Application(app)
   Infrastructure
   Driver(driver)
 }
 
-// Generic primitive: returns the prefix of `ordered` up to and including `layer`.
-// Used by callers with custom layer types (e.g. a future CQRS addition).
-pub fn depend_inward(ordered: List(layer), layer: layer) -> List(layer) {
-  case ordered {
-    [] -> []
-    [first, ..] if first == layer -> [first]
-    [first, ..rest] -> [first, ..depend_inward(rest, layer)]
+pub fn is_layer_allowed(
+  app_allowed: fn(app, app) -> Bool,
+  app_sees_domain: fn(app) -> Bool,
+  driver_allowed: fn(driver, driver) -> Bool,
+  from: Layer(app, driver),
+  to: Layer(app, driver),
+) -> Bool {
+  case from, to {
+    from, to if from == to -> True
+    Domain, _ -> False
+    Application(from_a), Domain -> app_sees_domain(from_a)
+    Application(from_a), Application(to_a) -> app_allowed(from_a, to_a)
+    Application(_), _ -> False
+    Infrastructure, Domain
+    | Infrastructure, Application(_)
+    | Infrastructure, Infrastructure
+    -> True
+    Infrastructure, _ -> False
+    Driver(_), Domain | Driver(_), Application(_) -> True
+    Driver(from_d), Driver(to_d) -> driver_allowed(from_d, to_d)
+    Driver(_), _ -> False
   }
 }
 
-// Standard hexagonal allowed_layers for Layer(driver).
-// driver_allowed: which driver variants this driver variant may import.
-// Driver intentionally cannot see Infrastructure (the hexagonal rule).
-pub fn allowed_layers(
-  driver_allowed: fn(driver) -> List(driver),
-  layer: Layer(driver),
-) -> List(Layer(driver)) {
-  case layer {
-    Driver(d) ->
-      list.append([Domain, Application], list.map(driver_allowed(d), Driver))
-    other -> depend_inward([Domain, Application, Infrastructure], other)
-  }
-}
-
-// Standard path-segment to layer mapper.
-// Delegates driver-specific path parsing to the caller.
-// Falls back to Domain for unrecognised path prefixes.
 pub fn categorize_layer(
+  categorize_app: fn(List(String)) -> app,
   categorize_driver: fn(List(String)) -> driver,
   path_parts: List(String),
-) -> Layer(driver) {
+) -> Layer(app, driver) {
   case path_parts {
     ["domain", ..] -> Domain
-    ["application", ..] -> Application
+    ["application", ..tail] -> Application(categorize_app(tail))
     ["infrastructure", ..] -> Infrastructure
     ["driver", ..tail] -> Driver(categorize_driver(tail))
     _ -> Domain
@@ -48,12 +44,13 @@ pub fn categorize_layer(
 }
 
 pub fn describe_layer(
+  describe_app: fn(app) -> String,
   describe_driver: fn(driver) -> String,
-  layer: Layer(driver),
+  layer: Layer(app, driver),
 ) -> String {
   case layer {
     Domain -> "Domain"
-    Application -> "Application"
+    Application(a) -> "Application(" <> describe_app(a) <> ")"
     Infrastructure -> "Infrastructure"
     Driver(d) -> "Driver(" <> describe_driver(d) <> ")"
   }
