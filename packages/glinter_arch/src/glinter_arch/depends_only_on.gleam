@@ -22,7 +22,7 @@ fn check_import(
     True -> []
     False -> [
       rule.error(
-        "Import from forbidden category",
+        "Import from forbidden category " <> config.describe(to_cat),
         details: "from "
           <> config.describe(from_cat)
           <> " to "
