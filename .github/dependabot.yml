@@ -5,6 +5,9 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+      day: friday
+      time: "05:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 7
     groups:
