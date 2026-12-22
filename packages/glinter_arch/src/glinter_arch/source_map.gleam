@@ -33,6 +33,7 @@ fn path_to_entry(
 
 pub fn build_source_map(dir: String) -> T {
   case simplifile.get_files(dir) {
+    // nolint: thrown_away_error -- hides an unreadable directory, see #2
     Error(_) -> dict.new()
     Ok(files) ->
       files
@@ -41,6 +42,7 @@ pub fn build_source_map(dir: String) -> T {
       |> list.fold(dict.new(), fn(acc, entry) {
         let #(hash, path) = entry
         case dict.has_key(acc, hash) {
+          // nolint: avoid_panic -- crashes on two equal files, see #2
           True -> panic as { "Source map hash collision: " <> path }
           False -> dict.insert(acc, hash, path)
         }

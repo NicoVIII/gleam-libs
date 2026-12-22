@@ -52,15 +52,18 @@ fn simple_config() -> depends_only_on.Config(Layer) {
 }
 
 fn domain_cannot_import_infra_test() {
-  let assert [_] = check("myapp/domain/model", "import myapp/infra/repo", simple_config())
+  let assert [_] =
+    check("myapp/domain/model", "import myapp/infra/repo", simple_config())
 }
 
 fn domain_can_import_external_test() {
-  let assert [] = check("myapp/domain/model", "import gleam/list", simple_config())
+  let assert [] =
+    check("myapp/domain/model", "import gleam/list", simple_config())
 }
 
 fn infra_can_import_domain_test() {
-  let assert [] = check("myapp/infra/repo", "import myapp/domain/model", simple_config())
+  let assert [] =
+    check("myapp/infra/repo", "import myapp/domain/model", simple_config())
 }
 
 // 2D config (BoundedContext × Layer)
@@ -110,11 +113,13 @@ fn bc_config() -> depends_only_on.Config(BcCategory) {
 }
 
 fn cross_context_domain_import_forbidden_test() {
-  let assert [_] = check("bc_a/domain/model", "import bc_b/domain/model", bc_config())
+  let assert [_] =
+    check("bc_a/domain/model", "import bc_b/domain/model", bc_config())
 }
 
 fn cross_context_infra_import_allowed_test() {
-  let assert [] = check("bc_a/infra/repo", "import bc_b/infra/repo", bc_config())
+  let assert [] =
+    check("bc_a/infra/repo", "import bc_b/infra/repo", bc_config())
 }
 
 pub fn main() {

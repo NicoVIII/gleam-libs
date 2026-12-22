@@ -20,3 +20,15 @@ glinter = ">= 2.16.0 and < 3.0.0"
 simplifile = ">= 2.0.0 and < 3.0.0"
 glance = ">= 6.0.0 and < 8.0.0"
 gleam_crypto = ">= 1.5.2 and < 2.0.0"
+
+[tools.glinter]
+# A rule either fails the check or is switched off below with a reason.
+warnings_as_errors = true
+
+[tools.glinter.rules]
+# Stylistic, and the code reads better without the labels.
+label_possible = "off"
+# The public functions of a library are used by other projects.
+unused_exports = "off"
+# Off by default. Turned on because functions are meant to stay small.
+function_complexity = "error"
