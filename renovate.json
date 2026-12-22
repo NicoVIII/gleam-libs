@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "semanticCommits": "disabled",
+  "timezone": "Europe/Berlin",
+  "schedule": ["* * * * 1"],
+  "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * * * 1"]
+  },
+  "customManagers": [
+    {
+      "description": "Tool versions in devcontainer.json that a renovate comment marks",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.devcontainer/devcontainer\\.json$/"],
+      "matchStrings": [
+        "// renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\"version\": \"(?<currentValue>[^\"]+)\""
+      ],
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Dependabot updates devcontainer features: Renovate cannot refresh devcontainer-lock.json",
+      "matchManagers": ["devcontainer"],
+      "matchDepTypes": ["feature"],
+      "enabled": false
+    },
+    {
+      "description": "CI follows the Erlang version that Ubuntu ships in the devcontainer",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["erlang/otp"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "devcontainer tools"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "matchManagers": ["gleam"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Gleam packages"
+    }
+  ]
+}
