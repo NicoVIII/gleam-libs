@@ -10,7 +10,7 @@
 		},
 		"ghcr.io/NicoVIII/devcontainer-features/gleam:0": {
 			// renovate: datasource=github-releases depName=gleam-lang/gleam
-			"version": "1.17.0"
+			"version": "1.19.2"
 		},
 		"ghcr.io/NicoVIII/devcontainer-features/just:0": {
 			// renovate: datasource=github-releases depName=casey/just
