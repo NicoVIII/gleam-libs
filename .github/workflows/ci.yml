@@ -15,18 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Read tool versions from devcontainer.json
+      - uses: NicoVIII/actions/read-versions@60d1fff309693375c100468357d44a353c7da0d3 # read-versions/v0.1.0
         id: versions
-        run: |
-          # jq knows no comments, so lines holding only a comment are dropped first.
-          sed '\|^[[:space:]]*//|d' .devcontainer/devcontainer.json | jq -er '
-            .features as $features
-            | "gleam", "just"
-            | . as $tool
-            | $features["ghcr.io/NicoVIII/devcontainer-features/\($tool):0"].version
-              // error("no version pinned for \($tool)")
-            | "\($tool)=\(.)"
-          ' >> "$GITHUB_OUTPUT"
+        with:
+          read: |
+            otp: image
+            gleam: gleam
+            just: just
 
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
         with:
@@ -34,8 +29,8 @@ jobs:
 
       - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
         with:
-          # Stated here because the devcontainer takes Erlang from Ubuntu, which pins no version.
-          otp-version: "27"
+          version-type: strict
+          otp-version: ${{ steps.versions.outputs.otp }}
           gleam-version: ${{ steps.versions.outputs.gleam }}
 
       - run: just check

@@ -28,13 +28,14 @@
       "enabled": false
     },
     {
-      "description": "CI follows the Erlang version that Ubuntu ships in the devcontainer",
+      "description": "These tags name the action, like read-versions/v0.1.0, which Renovate does not take for a version",
       "matchManagers": ["github-actions"],
-      "matchDepNames": ["erlang/otp"],
-      "enabled": false
+      "matchPackageNames": ["NicoVIII/actions"],
+      "overrideDatasource": "github-tags",
+      "versioning": "regex:^(?<compatibility>.+)/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
-      "matchManagers": ["custom.regex"],
+      "matchManagers": ["custom.regex", "devcontainer"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "devcontainer tools"
     },
