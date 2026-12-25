@@ -42,6 +42,12 @@
       "versioning": "regex:^(?<compatibility>.+)/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
+      "description": "Only tags that are also OTP versions, which CI installs by: the image pads 29.1.3 to 29.1.3.0 and 29.2 to 29.2.0",
+      "matchManagers": ["devcontainer"],
+      "matchPackageNames": ["erlang"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>[1-9]\\d*)(\\.(?<build>[1-9]\\d*))?$"
+    },
+    {
       "matchManagers": ["custom.regex", "devcontainer"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "devcontainer tools"
