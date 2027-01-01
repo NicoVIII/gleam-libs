@@ -14,7 +14,7 @@
 		},
 		"ghcr.io/NicoVIII/devcontainer-features/just:0": {
 			// renovate: datasource=github-releases depName=casey/just
-			"version": "1.59.0"
+			"version": "1.60.0"
 		}
 	},
 	"remoteUser": "vscode"
